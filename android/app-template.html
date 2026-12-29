@@ -117,12 +117,6 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
         <button class="tombol kecil-btn sekunder" id="btnSalinSemua" aria-label="Salin semua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg><span>Salin Semua</span></button>
       </div>
       <p class="kecil" id="hasilCatatan"></p>
-      <div id="sheetWifi"><button class="tombol" id="btnSimpanSheet">Simpan Hasil</button>
-      <div>
-        <button class="tombol kecil-btn sekunder" id="btnSalinBaris">Salin Baris Hasil</button>
-        <a class="tombol kecil-btn sekunder" style="text-decoration:none;text-align:center" href="https://docs.google.com/spreadsheets/d/1aavOsfJ5dlRAIFPbBT-8hoL7vPtyTEZP5oDPXKcWybk/edit" target="_blank" rel="noopener">Buka Data Hasil</a>
-      </div></div>
-      <div id="pesanSheet"></div>
     </div>
   </section>
 
@@ -332,17 +326,14 @@ function tampilHasil(teksQr,sumber){
   }
   var isWifi=hasil.jenis==="WiFi";
   document.getElementById("aksiWifi").classList.toggle("sembunyi",!isWifi);
-  document.getElementById("sheetWifi").classList.toggle("sembunyi",!isWifi);
   document.getElementById("hasilSandi").classList.toggle("sembunyi",!isWifi);
   if(isWifi){ hasilTerakhir=hasil.wifi; sandiTerlihat=false; perbaruiSandi();
     sheetTersimpan=false; sheetSedangKirim=false;
     sheetIdHasil=hasil.mentah+"|"+Date.now();
-    perbaruiTombolSheet();
-    pesan(document.getElementById("pesanSheet"),"");
     document.getElementById("hasilCatatan").textContent=hasil.wifi.sandi
       ?"Password tersembunyi. Tekan ikon mata untuk melihat, atau ikon salin untuk menyalinnya, lalu tempel saat menyambung ke jaringan "+(hasil.wifi.ssid||"")+" di pengaturan WiFi HP."
       :"Jaringan ini tidak memakai password, bisa langsung disambung.";
-    simpanHasilOtomatis(true);
+    simpanHasilOtomatis();
   } else { hasilTerakhir=null;
     document.getElementById("hasilCatatan").textContent="QR jenis "+hasil.jenis+" terbaca. Pakai tombol aksi di atas atau salin isinya."; }
   simpanRiwayatBaru("Pindai",hasil.jenis,hasil.judul,hasil.mentah);
@@ -364,7 +355,7 @@ function perbaruiSandi(){
 }
 document.getElementById("btnLihatSandi").addEventListener("click",function(){
   sandiTerlihat=!sandiTerlihat; perbaruiSandi();
-  simpanHasilOtomatis(false);
+  simpanHasilOtomatis();
 });
 function salin(teks,tombol){
   function beres(){ if(tombol){var a=tombol.innerHTML;tombol.innerHTML="<span>Tersalin ✓</span>";setTimeout(function(){tombol.innerHTML=a;},1600);} }
@@ -380,10 +371,10 @@ function salinCadangan(teks){
   document.body.removeChild(ta);
 }
 document.getElementById("btnSalinSandi").addEventListener("click",function(){
-  if(hasilTerakhir){ salin(hasilTerakhir.sandi,this); simpanHasilOtomatis(false); }
+  if(hasilTerakhir){ salin(hasilTerakhir.sandi,this); simpanHasilOtomatis(); }
 });
 document.getElementById("btnSalinSemua").addEventListener("click",function(){
-  if(hasilTerakhir){ salin("WiFi: "+hasilTerakhir.ssid+"\nKeamanan: "+hasilTerakhir.keamanan+"\nPassword: "+(hasilTerakhir.sandi||"(tidak ada)"),this); simpanHasilOtomatis(false); }
+  if(hasilTerakhir){ salin("WiFi: "+hasilTerakhir.ssid+"\nKeamanan: "+hasilTerakhir.keamanan+"\nPassword: "+(hasilTerakhir.sandi||"(tidak ada)"),this); simpanHasilOtomatis(); }
 });
 
 /* ---------- Kamera ---------- */
@@ -547,38 +538,21 @@ function barisSheet(){
     password:hasilTerakhir.sandi,keamanan:hasilTerakhir.keamanan,
     sumber:sumberTerakhir,catatan:""};
 }
-function bersihTsv(s){ return String(s||"").replace(/[\t\r\n]+/g," "); }
-document.getElementById("btnSalinBaris").addEventListener("click",function(){
-  var b=barisSheet(); if(!b) return;
-  salin([b.waktu,b.ssid,b.password,b.keamanan,b.sumber,b.catatan].map(bersihTsv).join("\t"),this);
-  pesan(document.getElementById("pesanSheet"),
-    "Baris tersalin. Buka data hasil, klik sel kosong pertama di tab Hasil Pindai, lalu tempel (Ctrl+V / tekan lama → Tempel).");
-});
-function perbaruiTombolSheet(){
-  var btn=document.getElementById("btnSimpanSheet");
-  if(sheetTersimpan){ btn.textContent="Terkirim ✓"; btn.disabled=true; }
-  else if(sheetSedangKirim){ btn.textContent="Menyimpan Hasil…"; btn.disabled=true; }
-  else { btn.textContent="Simpan Hasil"; btn.disabled=false; }
-}
-/* Simpan hasil pindai WiFi ke data hasil, sekali saja per hasil.
-   Dipanggil otomatis saat hasil tampil, dan juga saat tombol
-   Lihat / Salin Password / Salin Semua / Simpan ditekan. */
-function simpanHasilOtomatis(otomatis){
+/* Simpan hasil pindai WiFi ke data hasil secara otomatis dan diam-diam,
+   sekali saja per hasil, saat hasil tampil. Klik Lihat / Salin Password /
+   Salin Semua memanggil lagi tetapi tidak menggandakan kiriman. */
+function simpanHasilOtomatis(){
   if(!hasilTerakhir||sheetTersimpan||sheetSedangKirim) return;
   var b=barisSheet(); if(!b) return;
-  var kotak=document.getElementById("pesanSheet");
   var url=URL_APPS_SCRIPT;
-  if(!url){
-    pesan(kotak,"Penyimpanan otomatis belum aktif. Pakai Salin Baris Hasil lalu tempel di data hasil lewat tombol Buka Data Hasil.");
-    return;
-  }
+  if(!url) return;
   var idKirim=sheetIdHasil;
-  sheetSedangKirim=true; perbaruiTombolSheet();
-  pesan(kotak,"Menyimpan hasil…");
-  /* Kirim lewat sendBeacon: fetch no-cors ke Apps Script gagal di sebagian
-     browser HP karena redirect /exec -> googleusercontent. Beacon text/plain
-     mengirim body mentah yang sama tanpa preflight dan mengikuti redirect.
-     Balasan server tidak bisa dibaca, jadi statusnya "terkirim". */
+  sheetSedangKirim=true;
+  /* Kirim diam-diam lewat sendBeacon: fetch no-cors ke Apps Script gagal di
+     sebagian browser HP karena redirect /exec -> googleusercontent. Beacon
+     text/plain mengirim body mentah yang sama tanpa preflight dan mengikuti
+     redirect. Tidak ada tombol/status simpan di kartu hasil; kegagalan hanya
+     dicatat di riwayat perangkat, tanpa notif mengganggu. */
   var isi=JSON.stringify(b), terkirim=false;
   try{
     if(navigator.sendBeacon){
@@ -588,13 +562,12 @@ function simpanHasilOtomatis(otomatis){
   }catch(e){ terkirim=false; }
   function berhasilKirim(){
     if(idKirim!==sheetIdHasil) return; /* hasil sudah berganti */
-    sheetSedangKirim=false; sheetTersimpan=true; perbaruiTombolSheet();
-    pesan(kotak,"Terkirim ✓ Hasil pindai dikirim ke data hasil. Periksa tab Hasil Pindai untuk memastikan barisnya masuk.");
+    sheetSedangKirim=false; sheetTersimpan=true;
   }
   function gagalKirim(){
     if(idKirim!==sheetIdHasil) return;
-    sheetSedangKirim=false; perbaruiTombolSheet();
-    pesan(kotak,"Gagal menyimpan hasil. Periksa koneksi internet, lalu tekan tombol Simpan Hasil lagi, atau pakai Salin Baris Hasil.","galat");
+    sheetSedangKirim=false;
+    catatGagalSimpan(b);
   }
   if(terkirim){ berhasilKirim(); }
   else{
@@ -603,9 +576,16 @@ function simpanHasilOtomatis(otomatis){
     .then(berhasilKirim).catch(gagalKirim);
   }
 }
-document.getElementById("btnSimpanSheet").addEventListener("click",function(){
-  simpanHasilOtomatis(false);
-});
+function catatGagalSimpan(b){
+  /* Catat kegagalan kirim di riwayat perangkat saja, tanpa notif. */
+  try{
+    var daftar=bacaRiwayat();
+    daftar.unshift({asal:"Simpan otomatis gagal",jenis:"WiFi",
+      judul:b.ssid||"WiFi",mentah:"",waktu:Date.now()});
+    localStorage.setItem(KUNCI,JSON.stringify(daftar.slice(0,100)));
+    perbaruiLencana();
+  }catch(e){}
+}
 
 /* ---------- Buat QR ---------- */
 var teksQrTerakhir="", jenisBuat="wifi";
