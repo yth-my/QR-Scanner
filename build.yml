@@ -1,4 +1,4 @@
-name: Build APK Pemindai QR WiFi
+name: Build APK QR Scanner
 
 on:
   push:
@@ -67,7 +67,7 @@ jobs:
             keytool -genkeypair -keystore build/debug.jks -alias pemindaiqrwifi \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass android -keypass android \
-              -dname "CN=Pemindai QR WiFi, O=Edunusa, C=ID"
+              -dname "CN=QR Scanner, O=Edunusa, C=ID"
             "$BT/apksigner" sign --ks build/debug.jks \
               --ks-pass pass:android --key-pass pass:android \
               --out build/pemindai-qr-wifi.apk build/aligned.apk

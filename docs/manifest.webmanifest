@@ -1,0 +1,13 @@
+{
+  "name": "QR Scanner",
+  "short_name": "QR Scanner",
+  "description": "Pindai dan buat QR: WiFi, teks, telepon, SMS, email, website, lokasi, kontak, kalender.",
+  "lang": "id",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#084d29",
+  "theme_color": "#0b6b3a",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

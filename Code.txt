@@ -1,5 +1,5 @@
 /**
- * Pemindai QR WiFi — penerima hasil pindaian ke data hasil
+ * QR Scanner — penerima hasil pindaian ke data hasil
  * "Hasil Pemindaian QR WiFi", tab "Hasil Pindai".
  *
  * CARA PASANG (sekali saja, oleh pemilik data hasil):
@@ -49,7 +49,7 @@ function doPost(e) {
 
 function doGet() {
   return ContentService.createTextOutput(
-    'Penerima hasil Pemindai QR WiFi aktif. Kirim data lewat POST dari aplikasi.');
+    'Penerima hasil QR Scanner aktif. Kirim data lewat POST dari aplikasi.');
 }
 
 /** Jalankan sekali dari editor untuk izin + tes baris. */

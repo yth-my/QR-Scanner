@@ -1,5 +1,7 @@
 # QR Scanner — Pemindai & Pembuat QR
 
+![Logo QR Scanner](docs/favicon.svg)
+
 Aplikasi QR lengkap: pindai QR apa pun lewat kamera atau gambar galeri,
 dan buat QR sendiri. QR WiFi (stiker router, kartu tamu, layar HP
 keluarga) menampilkan nama jaringan (SSID), jenis keamanan, dan
