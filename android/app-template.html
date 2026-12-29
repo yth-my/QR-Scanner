@@ -45,6 +45,9 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
 .pesan.info{background:var(--hijau-muda);color:var(--hijau-tua)}
 .jenis-btn{border:1px solid var(--garis);background:#fbfdfb;border-radius:12px;padding:11px 4px;font-size:12.5px;font-weight:600;color:var(--hijau-tua);cursor:pointer}.jenis-btn.aktif{background:var(--hijau);color:#fff}.jenis-btn span{display:block;font-size:20px;margin-bottom:3px}.detail-baris{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed var(--garis);font-size:14px}.detail-baris b{min-width:92px;color:var(--hijau-tua)}.detail-baris span{word-break:break-all}input[type=datetime-local],input[type=tel],input[type=email],input[type=url],input[type=number]{width:100%;padding:12px;border:1px solid var(--garis);border-radius:11px;font-size:15px;background:#fbfdfb;color:var(--teks)}
 .privasi{font-size:12.5px;color:var(--redup);line-height:1.55;text-align:center;padding:2px 8px}
+#aksiWifi{display:flex;gap:8px;margin-top:10px}
+#aksiWifi .tombol{flex:1;width:auto;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:10px 4px;font-size:12px}
+#aksiWifi .tombol svg{width:22px;height:22px;flex:none}
 </style>
 </head>
 <body>
@@ -78,21 +81,21 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
       <div class="sandi" id="hasilSandi"></div>
       <div id="hasilAksi"></div>
       <div id="aksiWifi">
-        <button class="tombol kecil-btn" id="btnSalinSandi">Salin Password</button>
-        <button class="tombol kecil-btn sekunder" id="btnLihatSandi">Sembunyikan</button>
-        <button class="tombol kecil-btn sekunder" id="btnSalinSemua">Salin Semua</button>
+        <button class="tombol kecil-btn sekunder" id="btnLihatSandi" aria-label="Lihat password"></button>
+        <button class="tombol kecil-btn" id="btnSalinSandi" aria-label="Salin password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Salin Password</span></button>
+        <button class="tombol kecil-btn sekunder" id="btnSalinSemua" aria-label="Salin semua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg><span>Salin Semua</span></button>
       </div>
       <p class="kecil" id="hasilCatatan"></p>
-      <div id="sheetWifi"><button class="tombol" id="btnSimpanSheet">Simpan ke Spreadsheet</button>
+      <div id="sheetWifi"><button class="tombol" id="btnSimpanSheet">Simpan Hasil</button>
       <div>
-        <button class="tombol kecil-btn sekunder" id="btnSalinBaris">Salin Baris untuk Spreadsheet</button>
-        <a class="tombol kecil-btn sekunder" style="text-decoration:none;text-align:center" href="https://docs.google.com/spreadsheets/d/1pb0o-rJkiQ297U-YBM9GhK0WfSd-lB379iQDPLO2bcU/edit" target="_blank" rel="noopener">Buka Spreadsheet</a>
+        <button class="tombol kecil-btn sekunder" id="btnSalinBaris">Salin Baris Hasil</button>
+        <a class="tombol kecil-btn sekunder" style="text-decoration:none;text-align:center" href="https://docs.google.com/spreadsheets/d/1pb0o-rJkiQ297U-YBM9GhK0WfSd-lB379iQDPLO2bcU/edit" target="_blank" rel="noopener">Buka Data Hasil</a>
       </div></div>
       <div id="pesanSheet"></div>
     </div>
     <div class="kartu">
-      <h2>Pengaturan Spreadsheet</h2>
-      <p class="kecil">Hasil pindai bisa disimpan ke spreadsheet <b>Hasil Pemindaian QR WiFi</b> (tab Hasil Pindai). Pasang Apps Script dari berkas Code.txt di spreadsheet itu, deploy sebagai Web App, lalu tempel URL-nya di sini. URL hanya tersimpan di perangkat ini. Pengiriman hanya terjadi saat tombol Simpan ditekan; tanpa URL, gunakan Salin Baris lalu tempel manual di spreadsheet.</p>
+      <h2>Pengaturan Penyimpanan</h2>
+      <p class="kecil">Hasil pindai bisa disimpan ke data hasil <b>Hasil Pemindaian QR WiFi</b> (tab Hasil Pindai). Pasang Apps Script dari berkas Code.txt di data hasil itu, deploy sebagai Web App, lalu tempel URL-nya di sini. URL hanya tersimpan di perangkat ini. Bila URL terisi, hasil pindai WiFi tersimpan otomatis (sekali saja per hasil). Tanpa URL, gunakan Salin Baris lalu tempel manual di data hasil.</p>
       <label for="urlScript">URL Apps Script (Web App)</label>
       <input type="text" id="urlScript" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
       <button class="tombol sekunder" id="btnSimpanUrl">Simpan URL</button>
@@ -127,7 +130,7 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
     </div>
   </section>
 
-  <p class="privasi">🔒 Privasi: pemindaian berjalan di perangkat ini; kamera, gambar, dan password tidak dikirim ke mana pun kecuali Kang menekan tombol Simpan ke Spreadsheet. Gunakan hanya untuk QR milik sendiri atau keluarga.</p>
+  <p class="privasi">🔒 Privasi: pemindaian berjalan di perangkat ini; kamera dan gambar tidak dikirim ke mana pun; hasil pindai WiFi hanya dikirim ke data hasil Kang sendiri bila URL Apps Script diisi di Pengaturan Penyimpanan. Gunakan hanya untuk QR milik sendiri atau keluarga.</p>
 </main>
 
 <nav id="bawah">
@@ -274,7 +277,8 @@ tombolTab.forEach(function(b){
 });
 
 /* ---------- Hasil ---------- */
-var hasilTerakhir=null, sandiTerlihat=true, sumberTerakhir="Kamera";
+var hasilTerakhir=null, sandiTerlihat=false, sumberTerakhir="Kamera";
+var sheetTersimpan=false, sheetSedangKirim=false, sheetIdHasil="";
 function pesan(el,teks,jenis){
   el.innerHTML=teks?'<div class="pesan '+(jenis||"info")+'">'+teks+"</div>":"";
 }
@@ -286,6 +290,7 @@ function tampilHasil(teksQr,sumber){
   document.getElementById("hasilKeamanan").textContent="Jenis: "+hasil.jenis;
   var det=document.getElementById("hasilDetail"); det.innerHTML="";
   hasil.detail.forEach(function(d){ if(!d[1])return;
+    if(hasil.jenis==="WiFi"&&d[0]==="Password")return; /* password hanya di kotak tersembunyi */
     var r=document.createElement("div"); r.className="detail-baris";
     var b=document.createElement("b"); b.textContent=d[0];
     var sp=document.createElement("span"); sp.textContent=d[1];
@@ -296,18 +301,25 @@ function tampilHasil(teksQr,sumber){
     link.style.textDecoration="none"; link.textContent=a[0]; link.href=a[1];
     if(/^https?:/.test(a[1])){link.target="_blank";link.rel="noopener";}
     aksi.appendChild(link); });
-  var bSalin=document.createElement("button");
-  bSalin.className="tombol kecil-btn sekunder"; bSalin.textContent="Salin Isi QR";
-  bSalin.addEventListener("click",function(){salin(hasil.mentah,bSalin);});
-  aksi.appendChild(bSalin);
+  if(hasil.jenis!=="WiFi"){
+    var bSalin=document.createElement("button");
+    bSalin.className="tombol kecil-btn sekunder"; bSalin.textContent="Salin Isi QR";
+    bSalin.addEventListener("click",function(){salin(hasil.mentah,bSalin);});
+    aksi.appendChild(bSalin);
+  }
   var isWifi=hasil.jenis==="WiFi";
   document.getElementById("aksiWifi").classList.toggle("sembunyi",!isWifi);
   document.getElementById("sheetWifi").classList.toggle("sembunyi",!isWifi);
   document.getElementById("hasilSandi").classList.toggle("sembunyi",!isWifi);
-  if(isWifi){ hasilTerakhir=hasil.wifi; sandiTerlihat=true; perbaruiSandi();
+  if(isWifi){ hasilTerakhir=hasil.wifi; sandiTerlihat=false; perbaruiSandi();
+    sheetTersimpan=false; sheetSedangKirim=false;
+    sheetIdHasil=hasil.mentah+"|"+Date.now();
+    perbaruiTombolSheet();
+    pesan(document.getElementById("pesanSheet"),"");
     document.getElementById("hasilCatatan").textContent=hasil.wifi.sandi
-      ?"Salin password ini, lalu tempel saat menyambung ke jaringan "+(hasil.wifi.ssid||"")+" di pengaturan WiFi HP."
+      ?"Password tersembunyi. Tekan ikon mata untuk melihat, atau ikon salin untuk menyalinnya, lalu tempel saat menyambung ke jaringan "+(hasil.wifi.ssid||"")+" di pengaturan WiFi HP."
       :"Jaringan ini tidak memakai password, bisa langsung disambung.";
+    simpanHasilOtomatis(true);
   } else { hasilTerakhir=null;
     document.getElementById("hasilCatatan").textContent="QR jenis "+hasil.jenis+" terbaca. Pakai tombol aksi di atas atau salin isinya."; }
   simpanRiwayatBaru("Pindai",hasil.jenis,hasil.judul,hasil.mentah);
@@ -318,14 +330,21 @@ function perbaruiSandi(){
   if(!hasilTerakhir) return;
   el.textContent=!hasilTerakhir.sandi?"(tidak ada password)"
     :(sandiTerlihat?hasilTerakhir.sandi:"••••••••••");
-  document.getElementById("btnLihatSandi").textContent=sandiTerlihat?"Sembunyikan":"Lihat";
+  var mata=sandiTerlihat
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg><span>Sembunyikan</span>'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Lihat</span>';
+  var btnLihat=document.getElementById("btnLihatSandi");
+  btnLihat.innerHTML=mata;
+  btnLihat.setAttribute("aria-label",sandiTerlihat?"Sembunyikan password":"Lihat password");
+  btnLihat.disabled=!hasilTerakhir.sandi;
   document.getElementById("btnSalinSandi").disabled=!hasilTerakhir.sandi;
 }
 document.getElementById("btnLihatSandi").addEventListener("click",function(){
   sandiTerlihat=!sandiTerlihat; perbaruiSandi();
+  simpanHasilOtomatis(false);
 });
 function salin(teks,tombol){
-  function beres(){ if(tombol){var a=tombol.textContent;tombol.textContent="Tersalin ✓";setTimeout(function(){tombol.textContent=a;},1600);} }
+  function beres(){ if(tombol){var a=tombol.innerHTML;tombol.innerHTML="<span>Tersalin ✓</span>";setTimeout(function(){tombol.innerHTML=a;},1600);} }
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(teks).then(beres,function(){salinCadangan(teks);beres();});
   }else{ salinCadangan(teks); beres(); }
@@ -338,10 +357,10 @@ function salinCadangan(teks){
   document.body.removeChild(ta);
 }
 document.getElementById("btnSalinSandi").addEventListener("click",function(){
-  if(hasilTerakhir) salin(hasilTerakhir.sandi,this);
+  if(hasilTerakhir){ salin(hasilTerakhir.sandi,this); simpanHasilOtomatis(false); }
 });
 document.getElementById("btnSalinSemua").addEventListener("click",function(){
-  if(hasilTerakhir) salin("WiFi: "+hasilTerakhir.ssid+"\nKeamanan: "+hasilTerakhir.keamanan+"\nPassword: "+(hasilTerakhir.sandi||"(tidak ada)"),this);
+  if(hasilTerakhir){ salin("WiFi: "+hasilTerakhir.ssid+"\nKeamanan: "+hasilTerakhir.keamanan+"\nPassword: "+(hasilTerakhir.sandi||"(tidak ada)"),this); simpanHasilOtomatis(false); }
 });
 
 /* ---------- Kamera ---------- */
@@ -489,7 +508,7 @@ function bacaDariGambar(img){
   },Promise.resolve(null));
 }
 
-/* ---------- Spreadsheet ---------- */
+/* ---------- Penyimpanan hasil ---------- */
 var KUNCI_URL="pemindai-qr-wifi-url-script";
 function waktuSekarang(){
   var d=new Date(), p=function(n){return (n<10?"0":"")+n;};
@@ -507,27 +526,45 @@ document.getElementById("btnSalinBaris").addEventListener("click",function(){
   var b=barisSheet(); if(!b) return;
   salin([b.waktu,b.ssid,b.password,b.keamanan,b.sumber,b.catatan].map(bersihTsv).join("\t"),this);
   pesan(document.getElementById("pesanSheet"),
-    "Baris tersalin. Buka spreadsheet, klik sel kosong pertama di tab Hasil Pindai, lalu tempel (Ctrl+V / tekan lama → Tempel).");
+    "Baris tersalin. Buka data hasil, klik sel kosong pertama di tab Hasil Pindai, lalu tempel (Ctrl+V / tekan lama → Tempel).");
 });
-document.getElementById("btnSimpanSheet").addEventListener("click",function(){
+function perbaruiTombolSheet(){
+  var btn=document.getElementById("btnSimpanSheet");
+  if(sheetTersimpan){ btn.textContent="Tersimpan ✓ ✓"; btn.disabled=true; }
+  else if(sheetSedangKirim){ btn.textContent="Menyimpan Hasil…"; btn.disabled=true; }
+  else { btn.textContent="Simpan Hasil"; btn.disabled=false; }
+}
+/* Simpan hasil pindai WiFi ke data hasil, sekali saja per hasil.
+   Dipanggil otomatis saat hasil tampil, dan juga saat tombol
+   Lihat / Salin Password / Salin Semua / Simpan ditekan. */
+function simpanHasilOtomatis(otomatis){
+  if(!hasilTerakhir||sheetTersimpan||sheetSedangKirim) return;
   var b=barisSheet(); if(!b) return;
   var kotak=document.getElementById("pesanSheet");
   var url="";
   try{ url=(localStorage.getItem(KUNCI_URL)||"").trim(); }catch(e){}
   if(!url){
-    pesan(kotak,"URL Apps Script belum diisi. Isi di Pengaturan Spreadsheet di bawah, atau pakai tombol Salin Baris untuk tempel manual.","galat");
-    document.getElementById("urlScript").scrollIntoView({behavior:"smooth",block:"center"});
+    pesan(kotak,"Belum tersimpan: URL Apps Script belum diisi. Isi di Pengaturan Penyimpanan di bawah agar hasil pindai tersimpan otomatis, atau pakai Salin Baris untuk tempel manual.");
     return;
   }
-  pesan(kotak,"Mengirim ke spreadsheet…");
+  var idKirim=sheetIdHasil;
+  sheetSedangKirim=true; perbaruiTombolSheet();
+  pesan(kotak,"Menyimpan hasil…");
   fetch(url,{method:"POST",mode:"no-cors",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify(b)})
   .then(function(){
-    pesan(kotak,"Terkirim ✓ Periksa tab Hasil Pindai di spreadsheet untuk memastikan barisnya masuk (aplikasi tidak bisa membaca balasan server).");
+    if(idKirim!==sheetIdHasil) return; /* hasil sudah berganti */
+    sheetSedangKirim=false; sheetTersimpan=true; perbaruiTombolSheet();
+    pesan(kotak,"Tersimpan ✓ Periksa tab Hasil Pindai untuk memastikan barisnya masuk (aplikasi tidak bisa membaca balasan server).");
   }).catch(function(){
-    pesan(kotak,"Gagal mengirim. Periksa koneksi internet dan URL Apps Script-nya, atau pakai Salin Baris.","galat");
+    if(idKirim!==sheetIdHasil) return;
+    sheetSedangKirim=false; perbaruiTombolSheet();
+    pesan(kotak,"Gagal menyimpan hasil. Periksa koneksi internet dan URL Apps Script-nya, lalu tekan tombol Simpan lagi, atau pakai Salin Baris.","galat");
   });
+}
+document.getElementById("btnSimpanSheet").addEventListener("click",function(){
+  simpanHasilOtomatis(false);
 });
 (function(){
   var input=document.getElementById("urlScript");
