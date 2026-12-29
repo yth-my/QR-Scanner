@@ -1,20 +1,21 @@
 /**
  * QR Scanner — penerima hasil pindaian ke data hasil
- * "Hasil Pemindaian QR WiFi", tab "Hasil Pindai".
+ * "my-app QR Backup", tab "Hasil Pindai" (dibuat otomatis bila belum ada).
  *
  * CARA PASANG (sekali saja, oleh pemilik data hasil):
- * 1. Buka data hasil "Hasil Pemindaian QR WiFi".
+ * 1. Buka data hasil "my-app QR Backup".
  * 2. Menu Ekstensi → Apps Script.
  * 3. Hapus isi editor, tempel seluruh isi berkas ini, simpan (Ctrl+S).
  * 4. Jalankan fungsi tesKoneksi sekali, izinkan akses saat diminta.
- *    Satu baris "TES" akan masuk ke tab Hasil Pindai (boleh dihapus).
+ *    Tab "Hasil Pindai" + baris judul dibuat otomatis, lalu satu baris
+ *    "TES" masuk (boleh dihapus).
  * 5. Klik Deploy → Deployment baru → jenis: Aplikasi web (Web app).
  *    - Jalankan sebagai: Saya (pemilik data hasil)
  *    - Siapa yang memiliki akses: Siapa saja (Anyone)
  *    Klik Deploy, salin URL Web App yang berakhiran /exec.
- * 6. Simpan URL itu baik-baik. Perangkat yang sudah pernah diatur
- *    akan tetap menyimpan hasil pindai WiFi otomatis ke sini;
- *    perangkat lain memakai Salin Baris Hasil di aplikasi.
+ * 6. Di aplikasi QR Scanner tekan ikon gerigi di pojok atas,
+ *    tempel URL /exec itu, tekan Simpan URL. Selesai — hasil pindai
+ *    WiFi berikutnya tersimpan otomatis ke tab Hasil Pindai.
  *
  * Catatan keamanan: siapa pun yang tahu URL Web App ini bisa menambah
  * baris ke tab Hasil Pindai (tidak bisa membaca/mengubah isi data hasil).
@@ -23,14 +24,30 @@
  */
 
 var NAMA_TAB = 'Hasil Pindai';
+var JUDUL = ['Waktu', 'Nama WiFi (SSID)', 'Password', 'Keamanan',
+             'Sumber', 'Catatan'];
+var ZONA_WAKTU = 'Asia/Jakarta';
+
+/** Ambil tab Hasil Pindai; buat + isi baris judul bila belum ada. */
+function ambilTab() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  try { ss.setSpreadsheetTimeZone(ZONA_WAKTU); } catch (e) {}
+  var sheet = ss.getSheetByName(NAMA_TAB);
+  if (!sheet) sheet = ss.insertSheet(NAMA_TAB);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(JUDUL);
+    sheet.getRange(1, 1, 1, JUDUL.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName(NAMA_TAB) || ss.insertSheet(NAMA_TAB);
-    sheet.appendRow([
-      data.waktu || new Date(),
+    ambilTab().appendRow([
+      data.waktu || Utilities.formatDate(new Date(), ZONA_WAKTU,
+                                         'yyyy-MM-dd HH:mm:ss'),
       data.ssid || '',
       data.password || '',
       data.keamanan || '',
@@ -52,10 +69,9 @@ function doGet() {
     'Penerima hasil QR Scanner aktif. Kirim data lewat POST dari aplikasi.');
 }
 
-/** Jalankan sekali dari editor untuk izin + tes baris. */
+/** Jalankan sekali dari editor untuk izin + buat tab + tes baris. */
 function tesKoneksi() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(NAMA_TAB) || ss.insertSheet(NAMA_TAB);
-  sheet.appendRow([new Date(), 'TES', '', '', 'Apps Script',
-    'Baris tes, boleh dihapus']);
+  ambilTab().appendRow([
+    Utilities.formatDate(new Date(), ZONA_WAKTU, 'yyyy-MM-dd HH:mm:ss'),
+    'TES', '', '', 'Apps Script', 'Baris tes, boleh dihapus']);
 }

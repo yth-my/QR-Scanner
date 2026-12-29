@@ -1,60 +1,56 @@
-# QR Scanner — Pemindai & Pembuat QR
+# QR Scanner
 
-![Logo QR Scanner](docs/favicon.svg)
+Aplikasi pindai QR WiFi untuk Kang (diminta 2026-12-29): pindai QR WiFi
+(`WIFI:T:WPA;S:nama;P:password;;`) lewat kamera atau gambar galeri, tampilkan
+SSID + jenis keamanan + password dengan tombol salin. Tambahan: buat QR WiFi
+sendiri dan riwayat pindaian di perangkat. Semua proses di perangkat, tidak
+ada data dikirim ke server. Untuk QR milik sendiri/keluarga saja.
 
-Aplikasi QR lengkap: pindai QR apa pun lewat kamera atau gambar galeri,
-dan buat QR sendiri. QR WiFi (stiker router, kartu tamu, layar HP
-keluarga) menampilkan nama jaringan (SSID), jenis keamanan, dan
-password-nya (tersembunyi, tekan ikon mata untuk melihat) dengan tombol ikon salin serta simpan hasil otomatis.
+## Salinan
 
-## Fitur
+- Ruang Muse: slug `pemindai-qr-wifi`
+- HTML mandiri: `~/workspace/your_files/pemindai-qr-wifi.html` (satu file,
+  jsQR + qrcode-generator tersemat, jalan offline)
+- APK Android offline v1.2: `~/workspace/your_files/pemindai-qr-wifi-v1.2.apk` (v1.0 digantikan v1.1 sebelum diserahkan; v1.2 memperbaiki bug galeri)
+  (package `id.edunusa.pemindaiqrwifi`, minSdk 24, targetSdk 34, izin CAMERA,
+  WebView dengan onPermissionRequest + pemilih berkas galeri)
 
-- Pindai QR lewat kamera atau gambar galeri; jenis QR dikenali otomatis
-  (WiFi, teks, telepon, SMS, email, website, lokasi, kontak vCard,
-  kalender) dan ditampilkan rapi dengan aksi yang sesuai
-  (telepon, kirim SMS/email, buka website/peta, salin)
-- QR WiFi: tampilkan SSID dan keamanan; password tersembunyi secara bawaan, tombol ikon mata / salin password / salin semua dalam satu baris
-- Buat QR 9 jenis: WiFi, Teks, Telepon, SMS, Email, Website, Lokasi,
-  Kontak, Kalender — formulir Bahasa Indonesia, unduh PNG, salin teks
-- Riwayat hasil pindai + QR yang dibuat, tersimpan di perangkat,
-  bisa dihapus satu per satu atau semuanya
-- Simpan hasil ke data hasil "Hasil Pemindaian QR WiFi" secara otomatis
-  sekali per hasil pindai (atau tombol salin baris siap tempel), lewat
-  Apps Script `Code.txt` yang dipasang sendiri di data hasil
-- Bahasa Indonesia, sederhana, phone-first
+Sumber kanonis HTML: `app-template.html` + `lib/` di folder ini; hasil rakitan
+`assets/index.html` dipakai APK dan disalin ke file HTML mandiri. Ruang Muse
+implementasi terpisah dari spesifikasi yang sama — samakan manual bila ada
+perubahan fitur.
 
-## Cara pakai
+## Penyimpanan hasil pindaian
 
-- Web: buka https://yth-my.github.io/QR-Scanner/ di HP. Kamera langsung
-  butuh izin kamera browser; bila ditolak, pakai tombol galeri/foto QR.
-- Android: pasang APK-nya, izinkan kamera, arahkan ke QR WiFi sampai
-  terbaca otomatis. Untuk QR dari galeri, pilih gambarnya lewat menu
-  "Dari Gambar / Galeri".
+Data hasil "my-app QR Backup" ID
+`1aavOsfJ5dlRAIFPbBT-8hoL7vPtyTEZP5oDPXKcWybk`, tab "Hasil Pindai", kolom
+Waktu | Nama WiFi (SSID) | Password | Keamanan | Sumber | Catatan. Pemilik saat
+ini edu nusa, yth.abdurrohman@gmail.com Editor (transfer kepemilikan menunggu
+persetujuan Kang). Aplikasi: tombol Simpan Hasil (POST ke URL Apps
+Script yang sudah pernah tersimpan di perangkat; kartu pengaturan
+penyimpanan dihilangkan dari tampilan 2026-12-29 atas arahan Kang,
+tanpa kredensial tersemat), Salin Baris TSV siap tempel, tautan Buka Data Hasil. Apps Script
+penerima: `Code.txt` di folder ini dan `~/workspace/your_files/Code.txt`
+(doPost appendRow, cara pasang di kepala berkas).
 
-## Penyimpanan Hasil
+## Build APK
 
-Hasil pindai bisa disimpan ke data hasil "Hasil Pemindaian QR WiFi"
-(tab "Hasil Pindai", kolom Waktu | Nama WiFi (SSID) | Password |
-Keamanan | Sumber | Catatan). Perangkat yang sudah pernah diatur
-menyimpan hasil otomatis lewat Apps Script `Code.txt`; perangkat lain
-memakai tombol Salin Baris Hasil di kartu hasil lalu menempelnya di
-data hasil lewat tombol Buka Data Hasil.
+`bash build.sh` (memakai JDK/SDK bersama dari `~/workspace/doa-harapan-apk/tools`).
+Keystore baru `keystore.jks` + `.keystore-pass` lokal (gitignored, jangan
+dibagikan/dikirim ke chat/GitHub). Update berikutnya harus keystore yang sama.
 
-## Privasi
+## Uji
 
-Semua proses pemindaian berjalan di perangkat. Kamera, gambar, dan
-gambar tidak dikirim ke mana pun; hasil pindai WiFi hanya dikirim ke
-data hasil milik sendiri bila penyimpanan otomatis sudah diatur di perangkat itu. Gunakan hanya untuk QR
-WiFi milik sendiri atau keluarga.
-
-## Struktur repo
-
-- `docs/index.html` — versi web (GitHub Pages)
-- `android/` — sumber aplikasi Android (WebView, package
-  `id.edunusa.pemindaiqrwifi`, minSdk 24, targetSdk 34, izin CAMERA)
-- `Code.txt` — Apps Script penerima hasil pindai ke data hasil
-- `build.yml` — workflow GitHub Actions pembuat APK; salin isinya ke
-  `.github/workflows/build.yml` untuk mengaktifkannya. Penandatanganan
-  memakai secrets `KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`
-  (alias `pemindaiqrwifi`) bila diisi; keystore tidak pernah disimpan
-  di repo.
+- Parse format WIFI: 13/13 kasus lulus (WPA/WPA2/WPA3/WEP/nopass, escape
+  `\; \, \: \" \\`, urutan bidang bebas, huruf kecil, H:true, bukan-WiFi,
+  roundtrip buat→parse).
+- Roundtrip buat QR → pindai jsQR: lulus.
+- HP Kang 2026-12-29: kamera APK jalan, pemilih galeri jalan, tapi memilih
+  gambar memunculkan "Gambar tidak bisa dibuka" — File dari pemilih foto
+  Android gagal dimuat WebView lewat blob URL. Perbaikan v1.2: gambar dibaca
+  di sisi native (BitmapFactory, maks 2000px, putar sesuai EXIF, JPEG 92)
+  lalu dikirim ke halaman sebagai data URL; jalur web memakai
+  FileReader.readAsDataURL (cadangan blob URL), downscale jsQR bertahap
+  1600/1024/720/2400, pesan error membedakan gambar gagal dibuka vs QR tidak
+  ditemukan. Uji simulasi native+web 9/9 terbaca (PNG 400px, JPG 3000px,
+  screenshot 1080x2400). Menunggu uji galeri v1.2 di HP Kang.

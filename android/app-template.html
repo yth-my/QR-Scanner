@@ -52,6 +52,11 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
 #aksiWifi{display:flex;gap:8px;margin-top:10px}
 #aksiWifi .tombol{flex:1;width:auto;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:10px 4px;font-size:12px}
 #aksiWifi .tombol svg{width:22px;height:22px;flex:none}
+header .merek{position:relative}
+#btnAtur{position:absolute;right:0;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;width:38px;height:38px;border-radius:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#btnAtur svg{width:21px;height:21px}
+#panelAtur{background:#fff;border:1px solid var(--garis);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(8,77,41,.08)}
+#panelAtur h2{margin:0 0 8px;font-size:15px;color:var(--hijau-tua)}
 </style>
 </head>
 <body>
@@ -82,10 +87,18 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
 </g>
 <circle cx="664" cy="720" r="24" fill="#c9a227"/>
 </svg>
-<h1>QR Scanner</h1></div>
+<h1>QR Scanner</h1><button id="btnAtur" type="button" aria-label="Pengaturan penyimpanan hasil" title="Pengaturan penyimpanan hasil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   <p>Pindai &amp; buat QR: WiFi, teks, telepon, SMS, email, website, lokasi, kontak, kalender</p>
 </header>
 <main>
+  <div id="panelAtur" class="sembunyi">
+    <h2>Penyimpanan Hasil Otomatis</h2>
+    <p class="kecil">Sekali atur, hasil pindai WiFi tersimpan sendiri ke data hasil Kang. Caranya: buka data hasil lewat tombol <b>Buka Data Hasil</b>, menu <b>Ekstensi → Apps Script</b>, tempel kode penerima, jalankan <b>tesKoneksi</b> sekali dan izinkan, lalu <b>Deploy → Deployment baru → Aplikasi web</b> (jalankan sebagai pemilik, akses Siapa saja). Salin URL yang berakhiran <b>/exec</b> dan tempel di bawah ini. URL hanya tersimpan di perangkat ini, jangan dibagikan.</p>
+    <label for="inputUrlScript">URL Apps Script (berakhiran /exec)</label>
+    <input type="url" id="inputUrlScript" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <button class="tombol" id="btnSimpanUrl">Simpan URL</button>
+    <div id="pesanAtur"></div>
+  </div>
   <!-- PINDAI -->
   <section id="tab-pindai">
     <div class="kartu">
@@ -119,7 +132,7 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
       <div id="sheetWifi"><button class="tombol" id="btnSimpanSheet">Simpan Hasil</button>
       <div>
         <button class="tombol kecil-btn sekunder" id="btnSalinBaris">Salin Baris Hasil</button>
-        <a class="tombol kecil-btn sekunder" style="text-decoration:none;text-align:center" href="https://docs.google.com/spreadsheets/d/1pb0o-rJkiQ297U-YBM9GhK0WfSd-lB379iQDPLO2bcU/edit" target="_blank" rel="noopener">Buka Data Hasil</a>
+        <a class="tombol kecil-btn sekunder" style="text-decoration:none;text-align:center" href="https://docs.google.com/spreadsheets/d/1aavOsfJ5dlRAIFPbBT-8hoL7vPtyTEZP5oDPXKcWybk/edit" target="_blank" rel="noopener">Buka Data Hasil</a>
       </div></div>
       <div id="pesanSheet"></div>
     </div>
@@ -532,6 +545,25 @@ function bacaDariGambar(img){
 
 /* ---------- Penyimpanan hasil ---------- */
 var KUNCI_URL="pemindai-qr-wifi-url-script";
+(function(){
+  var panel=document.getElementById("panelAtur");
+  var input=document.getElementById("inputUrlScript");
+  try{ input.value=(localStorage.getItem(KUNCI_URL)||"").trim(); }catch(e){}
+  document.getElementById("btnAtur").addEventListener("click",function(){
+    panel.classList.toggle("sembunyi");
+    if(!panel.classList.contains("sembunyi")) panel.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  document.getElementById("btnSimpanUrl").addEventListener("click",function(){
+    var u=input.value.trim();
+    var kotak=document.getElementById("pesanAtur");
+    if(u && !/^https:\/\/script\.google\.com\//.test(u)){
+      pesan(kotak,"URL itu sepertinya bukan URL Apps Script. Salin URL Web App yang berakhiran /exec.","galat"); return;
+    }
+    try{ if(u) localStorage.setItem(KUNCI_URL,u); else localStorage.removeItem(KUNCI_URL); }catch(e){}
+    pesan(kotak, u ? "URL tersimpan di perangkat ini. Hasil pindai WiFi berikutnya tersimpan otomatis." : "URL dihapus dari perangkat ini.");
+    if(u) simpanHasilOtomatis(true);
+  });
+})();
 function waktuSekarang(){
   var d=new Date(), p=function(n){return (n<10?"0":"")+n;};
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+
@@ -566,7 +598,7 @@ function simpanHasilOtomatis(otomatis){
   var url="";
   try{ url=(localStorage.getItem(KUNCI_URL)||"").trim(); }catch(e){}
   if(!url){
-    pesan(kotak,"Untuk menyimpan hasil ini, pakai Salin Baris Hasil lalu tempel di data hasil lewat tombol Buka Data Hasil.");
+    pesan(kotak,"Untuk menyimpan otomatis, tekan ikon gerigi di pojok atas lalu tempel URL Apps Script sekali. Atau pakai Salin Baris Hasil lalu tempel di data hasil lewat tombol Buka Data Hasil.");
     return;
   }
   var idKirim=sheetIdHasil;
