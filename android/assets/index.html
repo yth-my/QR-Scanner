@@ -93,14 +93,6 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
       </div></div>
       <div id="pesanSheet"></div>
     </div>
-    <div class="kartu">
-      <h2>Pengaturan Penyimpanan</h2>
-      <p class="kecil">Hasil pindai bisa disimpan ke data hasil <b>Hasil Pemindaian QR WiFi</b> (tab Hasil Pindai). Pasang Apps Script dari berkas Code.txt di data hasil itu, deploy sebagai Web App, lalu tempel URL-nya di sini. URL hanya tersimpan di perangkat ini. Bila URL terisi, hasil pindai WiFi tersimpan otomatis (sekali saja per hasil). Tanpa URL, gunakan Salin Baris lalu tempel manual di data hasil.</p>
-      <label for="urlScript">URL Apps Script (Web App)</label>
-      <input type="text" id="urlScript" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-      <button class="tombol sekunder" id="btnSimpanUrl">Simpan URL</button>
-      <div id="pesanUrl"></div>
-    </div>
   </section>
 
   <!-- BUAT QR -->
@@ -130,7 +122,7 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
     </div>
   </section>
 
-  <p class="privasi">🔒 Privasi: pemindaian berjalan di perangkat ini; kamera dan gambar tidak dikirim ke mana pun; hasil pindai WiFi hanya dikirim ke data hasil Kang sendiri bila URL Apps Script diisi di Pengaturan Penyimpanan. Gunakan hanya untuk QR milik sendiri atau keluarga.</p>
+  <p class="privasi">🔒 Privasi: pemindaian berjalan di perangkat ini; kamera dan gambar tidak dikirim ke mana pun; hasil pindai WiFi hanya dikirim ke data hasil Kang sendiri bila penyimpanan otomatis sudah diatur di perangkat ini. Gunakan hanya untuk QR milik sendiri atau keluarga.</p>
 </main>
 
 <nav id="bawah">
@@ -558,7 +550,7 @@ function simpanHasilOtomatis(otomatis){
   var url="";
   try{ url=(localStorage.getItem(KUNCI_URL)||"").trim(); }catch(e){}
   if(!url){
-    pesan(kotak,"Belum tersimpan: URL Apps Script belum diisi. Isi di Pengaturan Penyimpanan di bawah agar hasil pindai tersimpan otomatis, atau pakai Salin Baris untuk tempel manual.");
+    pesan(kotak,"Untuk menyimpan hasil ini, pakai Salin Baris Hasil lalu tempel di data hasil lewat tombol Buka Data Hasil.");
     return;
   }
   var idKirim=sheetIdHasil;
@@ -574,28 +566,12 @@ function simpanHasilOtomatis(otomatis){
   }).catch(function(){
     if(idKirim!==sheetIdHasil) return;
     sheetSedangKirim=false; perbaruiTombolSheet();
-    pesan(kotak,"Gagal menyimpan hasil. Periksa koneksi internet dan URL Apps Script-nya, lalu tekan tombol Simpan lagi, atau pakai Salin Baris.","galat");
+    pesan(kotak,"Gagal menyimpan hasil. Periksa koneksi internet, lalu tekan tombol Simpan Hasil lagi, atau pakai Salin Baris Hasil.","galat");
   });
 }
 document.getElementById("btnSimpanSheet").addEventListener("click",function(){
   simpanHasilOtomatis(false);
 });
-(function(){
-  var input=document.getElementById("urlScript");
-  try{ input.value=localStorage.getItem(KUNCI_URL)||""; }catch(e){}
-  document.getElementById("btnSimpanUrl").addEventListener("click",function(){
-    var url=input.value.trim(), kotak=document.getElementById("pesanUrl");
-    if(url&&!/^https:\/\/script\.google\.com\//.test(url)){
-      pesan(kotak,"URL-nya sepertinya bukan URL Apps Script (harus diawali https://script.google.com/).","galat");
-      return;
-    }
-    try{
-      if(url) localStorage.setItem(KUNCI_URL,url);
-      else localStorage.removeItem(KUNCI_URL);
-    }catch(e){}
-    pesan(kotak,url?"URL tersimpan di perangkat ini ✓":"URL dihapus dari perangkat ini.");
-  });
-})();
 
 /* ---------- Buat QR ---------- */
 var teksQrTerakhir="", jenisBuat="wifi";

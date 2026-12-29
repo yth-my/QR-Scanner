@@ -12,9 +12,9 @@
  *    - Jalankan sebagai: Saya (pemilik data hasil)
  *    - Siapa yang memiliki akses: Siapa saja (Anyone)
  *    Klik Deploy, salin URL Web App yang berakhiran /exec.
- * 6. Buka aplikasi Pemindai QR WiFi → Pengaturan Penyimpanan →
- *    tempel URL itu → Simpan URL. Selesai: tombol
- *    hasil pindai WiFi akan tersimpan otomatis ke sini.
+ * 6. Simpan URL itu baik-baik. Perangkat yang sudah pernah diatur
+ *    akan tetap menyimpan hasil pindai WiFi otomatis ke sini;
+ *    perangkat lain memakai Salin Baris Hasil di aplikasi.
  *
  * Catatan keamanan: siapa pun yang tahu URL Web App ini bisa menambah
  * baris ke tab Hasil Pindai (tidak bisa membaca/mengubah isi data hasil).

@@ -33,16 +33,16 @@ password-nya (tersembunyi, tekan ikon mata untuk melihat) dengan tombol ikon sal
 
 Hasil pindai bisa disimpan ke data hasil "Hasil Pemindaian QR WiFi"
 (tab "Hasil Pindai", kolom Waktu | Nama WiFi (SSID) | Password |
-Keamanan | Sumber | Catatan). Cara otomatis: buka data hasil →
-Ekstensi → Apps Script → tempel isi `Code.txt` → jalankan `tesKoneksi`
-sekali dan izinkan → Deploy → Deployment baru → Aplikasi web → salin
-URL `/exec` → tempel di Pengaturan Penyimpanan di aplikasi.
+Keamanan | Sumber | Catatan). Perangkat yang sudah pernah diatur
+menyimpan hasil otomatis lewat Apps Script `Code.txt`; perangkat lain
+memakai tombol Salin Baris Hasil di kartu hasil lalu menempelnya di
+data hasil lewat tombol Buka Data Hasil.
 
 ## Privasi
 
 Semua proses pemindaian berjalan di perangkat. Kamera, gambar, dan
 gambar tidak dikirim ke mana pun; hasil pindai WiFi hanya dikirim ke
-data hasil milik sendiri bila URL Apps Script diisi. Gunakan hanya untuk QR
+data hasil milik sendiri bila penyimpanan otomatis sudah diatur di perangkat itu. Gunakan hanya untuk QR
 WiFi milik sendiri atau keluarga.
 
 ## Struktur repo
