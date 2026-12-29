@@ -1,0 +1,61 @@
+/**
+ * Pemindai QR WiFi — penerima hasil pindaian ke spreadsheet
+ * "Hasil Pemindaian QR WiFi", tab "Hasil Pindai".
+ *
+ * CARA PASANG (sekali saja, oleh pemilik spreadsheet):
+ * 1. Buka spreadsheet "Hasil Pemindaian QR WiFi".
+ * 2. Menu Ekstensi → Apps Script.
+ * 3. Hapus isi editor, tempel seluruh isi berkas ini, simpan (Ctrl+S).
+ * 4. Jalankan fungsi tesKoneksi sekali, izinkan akses saat diminta.
+ *    Satu baris "TES" akan masuk ke tab Hasil Pindai (boleh dihapus).
+ * 5. Klik Deploy → Deployment baru → jenis: Aplikasi web (Web app).
+ *    - Jalankan sebagai: Saya (pemilik spreadsheet)
+ *    - Siapa yang memiliki akses: Siapa saja (Anyone)
+ *    Klik Deploy, salin URL Web App yang berakhiran /exec.
+ * 6. Buka aplikasi Pemindai QR WiFi → Pengaturan Spreadsheet →
+ *    tempel URL itu → Simpan URL. Selesai: tombol
+ *    "Simpan ke Spreadsheet" akan mengirim hasil pindai ke sini.
+ *
+ * Catatan keamanan: siapa pun yang tahu URL Web App ini bisa menambah
+ * baris ke tab Hasil Pindai (tidak bisa membaca/mengubah isi spreadsheet).
+ * Jangan sebarkan URL-nya. Bila bocor, buat deployment baru dan hapus
+ * deployment lama di menu Deploy → Kelola deployment.
+ */
+
+var NAMA_TAB = 'Hasil Pindai';
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(NAMA_TAB) || ss.insertSheet(NAMA_TAB);
+    sheet.appendRow([
+      data.waktu || new Date(),
+      data.ssid || '',
+      data.password || '',
+      data.keamanan || '',
+      data.sumber || '',
+      data.catatan || ''
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput(
+    'Penerima hasil Pemindai QR WiFi aktif. Kirim data lewat POST dari aplikasi.');
+}
+
+/** Jalankan sekali dari editor untuk izin + tes baris. */
+function tesKoneksi() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(NAMA_TAB) || ss.insertSheet(NAMA_TAB);
+  sheet.appendRow([new Date(), 'TES', '', '', 'Apps Script',
+    'Baris tes, boleh dihapus']);
+}
