@@ -1,16 +1,21 @@
-# Pemindai QR WiFi
+# QR Scanner — Pemindai & Pembuat QR
 
-Aplikasi pindai QR WiFi: arahkan kamera ke QR code WiFi (stiker router,
-kartu tamu, atau layar HP keluarga yang sudah terhubung), lalu nama
-jaringan (SSID), jenis keamanan, dan password-nya tampil dengan tombol
-salin. Bisa juga dari gambar di galeri.
+Aplikasi QR lengkap: pindai QR apa pun lewat kamera atau gambar galeri,
+dan buat QR sendiri. QR WiFi (stiker router, kartu tamu, layar HP
+keluarga) menampilkan nama jaringan (SSID), jenis keamanan, dan
+password-nya dengan tombol salin serta simpan ke spreadsheet.
 
 ## Fitur
 
-- Pindai QR WiFi lewat kamera atau gambar galeri
-- Tampilkan SSID, keamanan, dan password + tombol salin
-- Buat QR WiFi sendiri untuk dicetak/dibagikan ke keluarga dan tamu
-- Riwayat hasil pindaian tersimpan di perangkat
+- Pindai QR lewat kamera atau gambar galeri; jenis QR dikenali otomatis
+  (WiFi, teks, telepon, SMS, email, website, lokasi, kontak vCard,
+  kalender) dan ditampilkan rapi dengan aksi yang sesuai
+  (telepon, kirim SMS/email, buka website/peta, salin)
+- QR WiFi: tampilkan SSID, keamanan, dan password + tombol salin
+- Buat QR 9 jenis: WiFi, Teks, Telepon, SMS, Email, Website, Lokasi,
+  Kontak, Kalender — formulir Bahasa Indonesia, unduh PNG, salin teks
+- Riwayat hasil pindai + QR yang dibuat, tersimpan di perangkat,
+  bisa dihapus satu per satu atau semuanya
 - Simpan hasil ke spreadsheet "Hasil Pemindaian QR WiFi" (tombol salin
   baris siap tempel, atau kirim otomatis lewat Apps Script `Code.txt`
   yang dipasang sendiri di spreadsheet)

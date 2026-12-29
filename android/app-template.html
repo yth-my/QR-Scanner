@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pemindai QR WiFi</title>
+<title>QR Scanner — Pemindai & Pembuat QR</title>
 <style>
 :root{--hijau:#0b6b3a;--hijau-tua:#084d29;--hijau-muda:#e6f4ec;--emas:#c9a227;--teks:#1c2b22;--redup:#5c6f63;--garis:#d8e6dd;--putih:#fff;--bahaya:#b3261e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,13 +43,14 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
 .pesan{border-radius:11px;padding:11px 12px;font-size:13.5px;line-height:1.5;margin-top:10px}
 .pesan.galat{background:#fdecea;color:var(--bahaya)}
 .pesan.info{background:var(--hijau-muda);color:var(--hijau-tua)}
+.jenis-btn{border:1px solid var(--garis);background:#fbfdfb;border-radius:12px;padding:11px 4px;font-size:12.5px;font-weight:600;color:var(--hijau-tua);cursor:pointer}.jenis-btn.aktif{background:var(--hijau);color:#fff}.jenis-btn span{display:block;font-size:20px;margin-bottom:3px}.detail-baris{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed var(--garis);font-size:14px}.detail-baris b{min-width:92px;color:var(--hijau-tua)}.detail-baris span{word-break:break-all}input[type=datetime-local],input[type=tel],input[type=email],input[type=url],input[type=number]{width:100%;padding:12px;border:1px solid var(--garis);border-radius:11px;font-size:15px;background:#fbfdfb;color:var(--teks)}
 .privasi{font-size:12.5px;color:var(--redup);line-height:1.55;text-align:center;padding:2px 8px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Pemindai QR WiFi</h1>
-  <p>Pindai QR WiFi, lihat nama jaringan dan password-nya</p>
+  <h1>QR Scanner</h1>
+  <p>Pindai &amp; buat QR: WiFi, teks, telepon, SMS, email, website, lokasi, kontak, kalender</p>
 </header>
 <main>
   <!-- PINDAI -->
@@ -59,12 +60,12 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
       <div id="bingkaiKamera"><video id="video" playsinline muted></video><div class="bidik"></div></div>
       <button class="tombol" id="btnKamera">Nyalakan Kamera</button>
       <button class="tombol sekunder sembunyi" id="btnStopKamera">Matikan Kamera</button>
-      <p class="kecil">Arahkan kamera ke QR code WiFi (biasanya di stiker router, kartu tamu, atau layar HP keluarga yang sudah terhubung). Password di dalam QR akan ditampilkan di sini.</p>
+      <p class="kecil">Arahkan kamera ke QR code apa pun. QR WiFi (stiker router, kartu tamu, layar HP keluarga) akan menampilkan nama jaringan dan password-nya; QR lain ditampilkan sesuai jenisnya.</p>
       <div id="pesanKamera"></div>
     </div>
     <div class="kartu">
       <h2>Dari Gambar / Galeri</h2>
-      <p class="kecil">Punya tangkapan layar atau foto QR WiFi? Pilih gambarnya, aplikasi membaca QR-nya.</p>
+      <p class="kecil">Punya tangkapan layar atau foto QR? Pilih gambarnya, aplikasi membaca QR-nya.</p>
       <label class="tombol sekunder" for="inputGambar" style="text-align:center;cursor:pointer">Pilih Gambar QR</label>
       <input type="file" id="inputGambar" accept="image/*" class="sembunyi">
       <div id="pesanGambar"></div>
@@ -73,18 +74,20 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
       <h2>Hasil Pindaian</h2>
       <div class="ssid" id="hasilSsid"></div>
       <span class="lencana" id="hasilKeamanan"></span>
+      <div id="hasilDetail"></div>
       <div class="sandi" id="hasilSandi"></div>
-      <div>
+      <div id="hasilAksi"></div>
+      <div id="aksiWifi">
         <button class="tombol kecil-btn" id="btnSalinSandi">Salin Password</button>
         <button class="tombol kecil-btn sekunder" id="btnLihatSandi">Sembunyikan</button>
         <button class="tombol kecil-btn sekunder" id="btnSalinSemua">Salin Semua</button>
       </div>
       <p class="kecil" id="hasilCatatan"></p>
-      <button class="tombol" id="btnSimpanSheet">Simpan ke Spreadsheet</button>
+      <div id="sheetWifi"><button class="tombol" id="btnSimpanSheet">Simpan ke Spreadsheet</button>
       <div>
         <button class="tombol kecil-btn sekunder" id="btnSalinBaris">Salin Baris untuk Spreadsheet</button>
         <a class="tombol kecil-btn sekunder" style="text-decoration:none;text-align:center" href="https://docs.google.com/spreadsheets/d/1pb0o-rJkiQ297U-YBM9GhK0WfSd-lB379iQDPLO2bcU/edit" target="_blank" rel="noopener">Buka Spreadsheet</a>
-      </div>
+      </div></div>
       <div id="pesanSheet"></div>
     </div>
     <div class="kartu">
@@ -95,30 +98,15 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
       <button class="tombol sekunder" id="btnSimpanUrl">Simpan URL</button>
       <div id="pesanUrl"></div>
     </div>
-    <div class="kartu sembunyi" id="kartuBukanWifi">
-      <h2>QR Terbaca, Bukan WiFi</h2>
-      <p class="kecil">Isi QR ini bukan format WiFi:</p>
-      <div class="sandi" id="isiQrLain"></div>
-      <button class="tombol kecil-btn sekunder" id="btnSalinLain">Salin Isi QR</button>
-    </div>
   </section>
 
   <!-- BUAT QR -->
   <section id="tab-buat" class="sembunyi">
     <div class="kartu">
-      <h2>Buat QR WiFi Sendiri</h2>
-      <p class="kecil">Isi nama jaringan dan password WiFi rumah, lalu hasilkan QR untuk dicetak atau dibagikan ke keluarga dan tamu. HP yang memindainya bisa langsung terhubung.</p>
-      <label for="buatSsid">Nama jaringan (SSID)</label>
-      <input type="text" id="buatSsid" placeholder="Contoh: WiFi Rumah Kang" autocomplete="off">
-      <label for="buatSandi">Password</label>
-      <input type="text" id="buatSandi" placeholder="Password WiFi" autocomplete="off">
-      <label for="buatKeamanan">Jenis keamanan</label>
-      <select id="buatKeamanan">
-        <option value="WPA" selected>WPA / WPA2 / WPA3</option>
-        <option value="WEP">WEP</option>
-        <option value="nopass">Tanpa password (terbuka)</option>
-      </select>
-      <label style="font-weight:500"><input type="checkbox" id="buatTersembunyi" style="width:auto"> Jaringan tersembunyi (hidden SSID)</label>
+      <h2>Buat QR</h2>
+      <p class="kecil">Pilih jenis QR, isi formulirnya, lalu unduh gambarnya untuk dicetak atau dibagikan.</p>
+      <div id="pilihanJenis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px"></div>
+      <div id="formulirBuat"></div>
       <button class="tombol" id="btnBuat">Buat QR</button>
       <div id="pesanBuat"></div>
       <div id="qrHasil"></div>
@@ -132,20 +120,20 @@ nav#bawah button span{display:block;font-size:19px;line-height:1.15}
   <!-- RIWAYAT -->
   <section id="tab-riwayat" class="sembunyi">
     <div class="kartu">
-      <h2>Riwayat Pindaian</h2>
-      <p class="kecil">Tersimpan hanya di perangkat ini. Ketuk Salin untuk menyalin password-nya lagi.</p>
+      <h2>Riwayat</h2>
+      <p class="kecil">Hasil pindai dan QR yang dibuat, tersimpan hanya di perangkat ini.</p>
       <div id="daftarRiwayat"></div>
       <button class="tombol sekunder sembunyi" id="btnHapusRiwayat">Hapus Semua Riwayat</button>
     </div>
   </section>
 
-  <p class="privasi">🔒 Privasi: pemindaian berjalan di perangkat ini; kamera, gambar, dan password tidak dikirim ke mana pun kecuali Kang menekan tombol Simpan ke Spreadsheet. Gunakan hanya untuk QR WiFi milik sendiri atau keluarga.</p>
+  <p class="privasi">🔒 Privasi: pemindaian berjalan di perangkat ini; kamera, gambar, dan password tidak dikirim ke mana pun kecuali Kang menekan tombol Simpan ke Spreadsheet. Gunakan hanya untuk QR milik sendiri atau keluarga.</p>
 </main>
 
 <nav id="bawah">
   <button data-tab="pindai" class="aktif"><span>▣</span>Pindai</button>
   <button data-tab="buat"><span>＋</span>Buat QR</button>
-  <button data-tab="riwayat"><span>☰</span>Riwayat</button>
+  <button data-tab="riwayat"><span>☰</span>Riwayat <b id="lencanaRiwayat"></b></button>
 </nav>
 
 <script>/*__JSQR__*/</script>
@@ -202,6 +190,75 @@ function buatTeksWifi(ssid,sandi,keamanan,tersembunyi){
   return t+";";
 }
 
+/* ---------- Jenis QR: parse & buat ---------- */
+function escV(s){return String(s||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");}
+function unescV(s){return String(s||"").replace(/\\n/gi,"\n").replace(/\\(.)/g,"$1");}
+function barisV(teks){var o={},lines=String(teks).replace(/\r\n/g,"\n").split("\n");lines.forEach(function(l){var i=l.indexOf(":");if(i>0){var k=l.slice(0,i).split(";")[0].toUpperCase();if(!(k in o))o[k]=unescV(l.slice(i+1));}});return o;}
+function parseQR(teks){
+  var t=String(teks||"").trim();
+  var wifi=parseWifiQR(t);
+  if(wifi)return{jenis:"WiFi",ikon:"📶",judul:wifi.ssid||"WiFi",wifi:wifi,mentah:t,
+    detail:[["Nama jaringan",wifi.ssid],["Keamanan",wifi.keamanan],["Password",wifi.sandi||"(tidak ada)"]],
+    aksi:[]};
+  var m;
+  if(m=t.match(/^tel:(.+)$/i))return{jenis:"Telepon",ikon:"📞",judul:m[1],mentah:t,detail:[["Nomor",m[1]]],aksi:[["Telepon","tel:"+m[1]]]};
+  if(m=t.match(/^(?:smsto|sms):([^:]*)(?::([\s\S]*))?$/i))return{jenis:"SMS",ikon:"💬",judul:m[1],mentah:t,detail:[["Nomor",m[1]],["Pesan",m[2]||""]],aksi:[["Kirim SMS","sms:"+m[1]+(m[2]?"?&body="+encodeURIComponent(m[2]):"")]]};
+  if(m=t.match(/^mailto:([^?]*)(?:\?([\s\S]*))?$/i)){var q={};(m[2]||"").split("&").forEach(function(p){var i=p.indexOf("=");if(i>0)q[p.slice(0,i).toLowerCase()]=decodeURIComponent(p.slice(i+1).replace(/\+/g," "));});
+    return{jenis:"Email",ikon:"✉️",judul:decodeURIComponent(m[1]),mentah:t,detail:[["Email",decodeURIComponent(m[1])],["Subjek",q.subject||""],["Isi",q.body||""]],aksi:[["Kirim Email",t]]};}
+  if(/^https?:\/\//i.test(t))return{jenis:"Website",ikon:"🌐",judul:t,mentah:t,detail:[["Alamat",t]],aksi:[["Buka Website",t]]};
+  if(m=t.match(/^geo:(-?[\d.]+),(-?[\d.]+)(?:\?q=(.*))?$/i))return{jenis:"Lokasi",ikon:"📍",judul:(m[3]?decodeURIComponent(m[3]):m[1]+", "+m[2]),mentah:t,detail:[["Lintang",m[1]],["Bujur",m[2]],["Nama",m[3]?decodeURIComponent(m[3]):""]],aksi:[["Buka di Peta","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(m[1]+","+m[2])]]};
+  if(/^BEGIN:VCARD/i.test(t)){var v=barisV(t);return{jenis:"Kontak",ikon:"👤",judul:v.FN||v.N||"Kontak",mentah:t,
+    detail:[["Nama",v.FN||""],["Telepon",v.TEL||""],["Email",v.EMAIL||""],["Organisasi",v.ORG||""],["Alamat",v.ADR||""],["Website",v.URL||""]],
+    aksi:v.TEL?[["Telepon","tel:"+v.TEL]]:[]};}
+  if(/^BEGIN:VEVENT/i.test(t)||/BEGIN:VEVENT/i.test(t)){var e=barisV(t);return{jenis:"Kalender",ikon:"📅",judul:e.SUMMARY||"Acara",mentah:t,
+    detail:[["Acara",e.SUMMARY||""],["Mulai",formatTanggalIcs(e.DTSTART)],["Selesai",formatTanggalIcs(e.DTEND)],["Tempat",e.LOCATION||""],["Keterangan",e.DESCRIPTION||""]],aksi:[]};}
+  return{jenis:"Teks",ikon:"📝",judul:t.slice(0,60),mentah:t,detail:[["Isi",t]],aksi:[]};
+}
+function formatTanggalIcs(s){if(!s)return"";var m=String(s).match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);if(!m)return s;
+  return m[3]+"/"+m[2]+"/"+m[1]+(m[4]?" "+m[4]+":"+m[5]:"");}
+function keIcs(v){if(!v)return"";return v.replace(/[-:]/g,"").replace("T","T")+"00";}
+var JENIS_BUAT=[
+ {id:"wifi",nama:"WiFi",ikon:"📶",bidang:[["ssid","Nama jaringan (SSID)","text","Contoh: WiFi Rumah Kang"],["sandi","Password","text","Password WiFi"],
+   ["keamanan","Jenis keamanan","select:WPA=WPA / WPA2 / WPA3|WEP=WEP|nopass=Tanpa password"],["tersembunyi","Jaringan tersembunyi (hidden SSID)","checkbox"]]},
+ {id:"teks",nama:"Teks",ikon:"📝",bidang:[["teks","Isi teks","textarea","Tulis teksnya di sini"]]},
+ {id:"telepon",nama:"Telepon",ikon:"📞",bidang:[["nomor","Nomor telepon","tel","Contoh: 081234567890"]]},
+ {id:"sms",nama:"SMS",ikon:"💬",bidang:[["nomor","Nomor telepon","tel","Contoh: 081234567890"],["pesan","Isi pesan","textarea","Isi SMS"]]},
+ {id:"email",nama:"Email",ikon:"✉️",bidang:[["email","Alamat email","email","nama@contoh.com"],["subjek","Subjek","text","Subjek email"],["isi","Isi email","textarea","Isi email"]]},
+ {id:"website",nama:"Website",ikon:"🌐",bidang:[["url","Alamat website","url","https://contoh.com"]]},
+ {id:"lokasi",nama:"Lokasi",ikon:"📍",bidang:[["lintang","Lintang (latitude)","text","Contoh: -6.55"],["bujur","Bujur (longitude)","text","Contoh: 107.75"],["nama","Nama tempat (boleh kosong)","text","Contoh: Balai Desa"]]},
+ {id:"kontak",nama:"Kontak",ikon:"👤",bidang:[["nama","Nama lengkap","text","Nama kontak"],["telepon","Nomor telepon","tel","081234567890"],["email","Email","email","nama@contoh.com"],["org","Organisasi","text","Organisasi / tempat kerja"],["alamat","Alamat","textarea","Alamat lengkap"]]},
+ {id:"kalender",nama:"Kalender",ikon:"📅",bidang:[["judul","Nama acara","text","Contoh: Rapat RT"],["mulai","Mulai","datetime-local"],["selesai","Selesai","datetime-local"],["tempat","Tempat","text","Lokasi acara"],["keterangan","Keterangan","textarea","Catatan acara"]]}
+];
+function buatTeksQR(jenis,v){
+  switch(jenis){
+    case "wifi": if(!v.ssid)throw "Isi dulu nama jaringannya (SSID).";
+      if(v.keamanan!=="nopass"&&!v.sandi)throw "Isi password-nya, atau pilih Tanpa password.";
+      return buatTeksWifi(v.ssid,v.sandi,v.keamanan,!!v.tersembunyi);
+    case "teks": if(!v.teks)throw "Isi dulu teksnya."; return v.teks;
+    case "telepon": if(!v.nomor)throw "Isi dulu nomor teleponnya."; return "tel:"+v.nomor.replace(/[\s-]/g,"");
+    case "sms": if(!v.nomor)throw "Isi dulu nomor teleponnya."; return "SMSTO:"+v.nomor.replace(/[\s-]/g,"")+":"+(v.pesan||"");
+    case "email": if(!v.email)throw "Isi dulu alamat emailnya.";
+      var q=[]; if(v.subjek)q.push("subject="+encodeURIComponent(v.subjek)); if(v.isi)q.push("body="+encodeURIComponent(v.isi));
+      return "mailto:"+v.email+(q.length?"?"+q.join("&"):"");
+    case "website": if(!v.url)throw "Isi dulu alamat websitenya.";
+      return /^https?:\/\//i.test(v.url)?v.url:"https://"+v.url;
+    case "lokasi": if(!v.lintang||!v.bujur)throw "Isi lintang dan bujurnya.";
+      return "geo:"+v.lintang+","+v.bujur+(v.nama?"?q="+encodeURIComponent(v.nama):"");
+    case "kontak": if(!v.nama)throw "Isi dulu nama kontaknya.";
+      var c=["BEGIN:VCARD","VERSION:3.0","FN:"+escV(v.nama)];
+      if(v.telepon)c.push("TEL:"+v.telepon); if(v.email)c.push("EMAIL:"+v.email);
+      if(v.org)c.push("ORG:"+escV(v.org)); if(v.alamat)c.push("ADR:;;"+escV(v.alamat)+";;;;");
+      c.push("END:VCARD"); return c.join("\n");
+    case "kalender": if(!v.judul)throw "Isi dulu nama acaranya."; if(!v.mulai)throw "Isi waktu mulainya.";
+      var e=["BEGIN:VEVENT","SUMMARY:"+escV(v.judul),"DTSTART:"+keIcs(v.mulai)];
+      if(v.selesai)e.push("DTEND:"+keIcs(v.selesai));
+      if(v.tempat)e.push("LOCATION:"+escV(v.tempat));
+      if(v.keterangan)e.push("DESCRIPTION:"+escV(v.keterangan));
+      e.push("END:VEVENT"); return e.join("\n");
+  }
+  throw "Jenis QR tidak dikenal.";
+}
+
 /* ---------- Tab ---------- */
 var tombolTab=document.querySelectorAll("nav#bawah button");
 tombolTab.forEach(function(b){
@@ -223,23 +280,37 @@ function pesan(el,teks,jenis){
 }
 function tampilHasil(teksQr,sumber){
   if(sumber) sumberTerakhir=sumber;
-  var data=parseWifiQR(teksQr);
-  var kartu=document.getElementById("kartuHasil"), lain=document.getElementById("kartuBukanWifi");
-  if(!data){
-    kartu.classList.add("sembunyi"); lain.classList.remove("sembunyi");
-    document.getElementById("isiQrLain").textContent=teksQr;
-    lain.scrollIntoView({behavior:"smooth",block:"center"});
-    return;
-  }
-  lain.classList.add("sembunyi"); kartu.classList.remove("sembunyi");
-  hasilTerakhir=data; sandiTerlihat=true;
-  document.getElementById("hasilSsid").textContent=data.ssid||"(tanpa nama)";
-  document.getElementById("hasilKeamanan").textContent=data.keamanan+(data.tersembunyi?" · jaringan tersembunyi":"");
-  perbaruiSandi();
-  document.getElementById("hasilCatatan").textContent=data.sandi
-    ?"Salin password ini, lalu tempel saat menyambung ke jaringan "+(data.ssid||"")+" di pengaturan WiFi HP."
-    :"Jaringan ini tidak memakai password, bisa langsung disambung.";
-  simpanRiwayat(data);
+  var hasil=parseQR(teksQr), kartu=document.getElementById("kartuHasil");
+  kartu.classList.remove("sembunyi");
+  document.getElementById("hasilSsid").textContent=hasil.ikon+" "+hasil.judul;
+  document.getElementById("hasilKeamanan").textContent="Jenis: "+hasil.jenis;
+  var det=document.getElementById("hasilDetail"); det.innerHTML="";
+  hasil.detail.forEach(function(d){ if(!d[1])return;
+    var r=document.createElement("div"); r.className="detail-baris";
+    var b=document.createElement("b"); b.textContent=d[0];
+    var sp=document.createElement("span"); sp.textContent=d[1];
+    r.appendChild(b); r.appendChild(sp); det.appendChild(r); });
+  var aksi=document.getElementById("hasilAksi"); aksi.innerHTML="";
+  hasil.aksi.forEach(function(a){
+    var link=document.createElement("a"); link.className="tombol kecil-btn";
+    link.style.textDecoration="none"; link.textContent=a[0]; link.href=a[1];
+    if(/^https?:/.test(a[1])){link.target="_blank";link.rel="noopener";}
+    aksi.appendChild(link); });
+  var bSalin=document.createElement("button");
+  bSalin.className="tombol kecil-btn sekunder"; bSalin.textContent="Salin Isi QR";
+  bSalin.addEventListener("click",function(){salin(hasil.mentah,bSalin);});
+  aksi.appendChild(bSalin);
+  var isWifi=hasil.jenis==="WiFi";
+  document.getElementById("aksiWifi").classList.toggle("sembunyi",!isWifi);
+  document.getElementById("sheetWifi").classList.toggle("sembunyi",!isWifi);
+  document.getElementById("hasilSandi").classList.toggle("sembunyi",!isWifi);
+  if(isWifi){ hasilTerakhir=hasil.wifi; sandiTerlihat=true; perbaruiSandi();
+    document.getElementById("hasilCatatan").textContent=hasil.wifi.sandi
+      ?"Salin password ini, lalu tempel saat menyambung ke jaringan "+(hasil.wifi.ssid||"")+" di pengaturan WiFi HP."
+      :"Jaringan ini tidak memakai password, bisa langsung disambung.";
+  } else { hasilTerakhir=null;
+    document.getElementById("hasilCatatan").textContent="QR jenis "+hasil.jenis+" terbaca. Pakai tombol aksi di atas atau salin isinya."; }
+  simpanRiwayatBaru("Pindai",hasil.jenis,hasil.judul,hasil.mentah);
   kartu.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function perbaruiSandi(){
@@ -271,9 +342,6 @@ document.getElementById("btnSalinSandi").addEventListener("click",function(){
 });
 document.getElementById("btnSalinSemua").addEventListener("click",function(){
   if(hasilTerakhir) salin("WiFi: "+hasilTerakhir.ssid+"\nKeamanan: "+hasilTerakhir.keamanan+"\nPassword: "+(hasilTerakhir.sandi||"(tidak ada)"),this);
-});
-document.getElementById("btnSalinLain").addEventListener("click",function(){
-  salin(document.getElementById("isiQrLain").textContent,this);
 });
 
 /* ---------- Kamera ---------- */
@@ -479,16 +547,53 @@ document.getElementById("btnSimpanSheet").addEventListener("click",function(){
 })();
 
 /* ---------- Buat QR ---------- */
-var teksQrTerakhir="";
+var teksQrTerakhir="", jenisBuat="wifi";
+(function(){
+  var wadah=document.getElementById("pilihanJenis");
+  JENIS_BUAT.forEach(function(j){
+    var b=document.createElement("button"); b.type="button";
+    b.className="jenis-btn"+(j.id===jenisBuat?" aktif":"");
+    b.innerHTML="<span>"+j.ikon+"</span>"+j.nama;
+    b.addEventListener("click",function(){
+      jenisBuat=j.id;
+      wadah.querySelectorAll(".jenis-btn").forEach(function(x){x.classList.toggle("aktif",x===b);});
+      tampilFormulir();
+    });
+    wadah.appendChild(b);
+  });
+  tampilFormulir();
+})();
+function tampilFormulir(){
+  var j=JENIS_BUAT.filter(function(x){return x.id===jenisBuat;})[0];
+  var f=document.getElementById("formulirBuat"); f.innerHTML="";
+  j.bidang.forEach(function(bd){
+    var id="buat_"+bd[0];
+    if(bd[2]==="checkbox"){
+      var lab=document.createElement("label"); lab.style.fontWeight="500";
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.id=id; cb.style.width="auto";
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(" "+bd[1]));
+      f.appendChild(lab); return;
+    }
+    var label=document.createElement("label"); label.htmlFor=id; label.textContent=bd[1];
+    f.appendChild(label);
+    var el;
+    if(bd[2]==="textarea"){ el=document.createElement("textarea"); el.rows=3; }
+    else if(bd[2].indexOf("select:")===0){ el=document.createElement("select");
+      bd[2].slice(7).split("|").forEach(function(o){var i=o.indexOf("=");
+        var op=document.createElement("option"); op.value=o.slice(0,i); op.textContent=o.slice(i+1); el.appendChild(op);}); }
+    else { el=document.createElement("input"); el.type=bd[2]; }
+    el.id=id; el.placeholder=bd[3]||""; el.autocomplete="off";
+    f.appendChild(el);
+  });
+}
 document.getElementById("btnBuat").addEventListener("click",function(){
-  var ssid=document.getElementById("buatSsid").value.trim();
-  var sandi=document.getElementById("buatSandi").value;
-  var keamanan=document.getElementById("buatKeamanan").value;
-  var tersembunyi=document.getElementById("buatTersembunyi").checked;
+  var j=JENIS_BUAT.filter(function(x){return x.id===jenisBuat;})[0];
+  var v={};
+  j.bidang.forEach(function(bd){ var el=document.getElementById("buat_"+bd[0]);
+    v[bd[0]]=bd[2]==="checkbox"?el.checked:el.value.trim(); });
   var kotak=document.getElementById("pesanBuat");
-  if(!ssid){ pesan(kotak,"Isi dulu nama jaringannya (SSID).","galat"); return; }
-  if(keamanan!=="nopass"&&!sandi){ pesan(kotak,"Isi password-nya, atau pilih \"Tanpa password\".","galat"); return; }
-  teksQrTerakhir=buatTeksWifi(ssid,sandi,keamanan,tersembunyi);
+  try{ teksQrTerakhir=buatTeksQR(jenisBuat,v); }
+  catch(e){ pesan(kotak,String(e),"galat"); return; }
   try{
     var qr=qrcode(0,"M"); qr.addData(teksQrTerakhir); qr.make();
     var n=qr.getModuleCount(), ukuran=520, sel=Math.floor(ukuran/n), pas=sel*n;
@@ -502,18 +607,19 @@ document.getElementById("btnBuat").addEventListener("click",function(){
     wadah.innerHTML=""; wadah.appendChild(c);
     var cap=document.createElement("div");
     cap.className="kecil"; cap.style.marginTop="6px";
-    cap.textContent="WiFi: "+ssid+" — pindai untuk terhubung";
+    cap.textContent="QR "+j.nama+" — pindai untuk membuka";
     wadah.appendChild(cap);
     document.getElementById("aksiQr").classList.remove("sembunyi");
-    pesan(kotak,"QR jadi ✓ Cetak atau kirim gambarnya ke keluarga/tamu.");
+    pesan(kotak,"QR "+j.nama+" jadi \u2713 Cetak atau kirim gambarnya.");
+    simpanRiwayatBaru("Buat",j.nama,parseQR(teksQrTerakhir).judul,teksQrTerakhir);
   }catch(e){
-    pesan(kotak,"QR gagal dibuat, mungkin nama/password terlalu panjang.","galat");
+    pesan(kotak,"QR gagal dibuat, mungkin isinya terlalu panjang.","galat");
   }
 });
 document.getElementById("btnUnduhQr").addEventListener("click",function(){
   var c=document.getElementById("kanvasQr"); if(!c) return;
   var a=document.createElement("a");
-  a.href=c.toDataURL("image/png"); a.download="qr-wifi.png";
+  a.href=c.toDataURL("image/png"); a.download="qr-"+jenisBuat+".png";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 });
 document.getElementById("btnSalinTeksQr").addEventListener("click",function(){
@@ -525,18 +631,22 @@ var KUNCI="pemindai-qr-wifi-riwayat";
 function bacaRiwayat(){
   try{ return JSON.parse(localStorage.getItem(KUNCI)||"[]"); }catch(e){ return []; }
 }
-function simpanRiwayat(data){
-  var daftar=bacaRiwayat().filter(function(r){
-    return !(r.ssid===data.ssid&&r.sandi===data.sandi);
-  });
-  daftar.unshift({ssid:data.ssid,keamanan:data.keamanan,sandi:data.sandi,waktu:Date.now()});
-  try{ localStorage.setItem(KUNCI,JSON.stringify(daftar.slice(0,50))); }catch(e){}
+function perbaruiLencana(){
+  var n=bacaRiwayat().length, el=document.getElementById("lencanaRiwayat");
+  if(el) el.textContent=n?"("+n+")":"";
+}
+function simpanRiwayatBaru(asal,jenis,judul,mentah){
+  var daftar=bacaRiwayat().filter(function(r){return r.mentah!==mentah;});
+  daftar.unshift({asal:asal,jenis:jenis,judul:judul,mentah:mentah,waktu:Date.now()});
+  try{ localStorage.setItem(KUNCI,JSON.stringify(daftar.slice(0,100))); }catch(e){}
+  perbaruiLencana();
 }
 function tampilRiwayat(){
   var daftar=bacaRiwayat(), wadah=document.getElementById("daftarRiwayat");
+  perbaruiLencana();
   document.getElementById("btnHapusRiwayat").classList.toggle("sembunyi",!daftar.length);
   if(!daftar.length){
-    wadah.innerHTML='<p class="kecil">Belum ada riwayat. Hasil pindaian QR WiFi akan muncul di sini.</p>';
+    wadah.innerHTML='<p class="kecil">Belum ada riwayat. Hasil pindai dan QR yang dibuat akan muncul di sini.</p>';
     return;
   }
   wadah.innerHTML="";
@@ -544,14 +654,13 @@ function tampilRiwayat(){
     var div=document.createElement("div"); div.className="riwayat-item";
     var tgl=new Date(r.waktu);
     div.innerHTML='<div class="nama"></div><div class="meta"></div>';
-    div.querySelector(".nama").textContent=r.ssid||"(tanpa nama)";
-    div.querySelector(".meta").textContent=r.keamanan+" · "+
+    div.querySelector(".nama").textContent=(r.judul||r.jenis||"QR");
+    div.querySelector(".meta").textContent=(r.asal||"Pindai")+" \u00b7 "+(r.jenis||"")+" \u00b7 "+
       tgl.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})+" "+
       tgl.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
     var bSalin=document.createElement("button");
-    bSalin.className="tombol kecil-btn"; bSalin.textContent="Salin Password";
-    bSalin.disabled=!r.sandi;
-    bSalin.addEventListener("click",function(){ salin(r.sandi,bSalin); });
+    bSalin.className="tombol kecil-btn"; bSalin.textContent="Salin Isi";
+    bSalin.addEventListener("click",function(){ salin(r.mentah||"",bSalin); });
     var bHapus=document.createElement("button");
     bHapus.className="tombol kecil-btn sekunder"; bHapus.textContent="Hapus";
     bHapus.addEventListener("click",function(){
@@ -567,6 +676,7 @@ document.getElementById("btnHapusRiwayat").addEventListener("click",function(){
   try{ localStorage.removeItem(KUNCI); }catch(e){}
   tampilRiwayat();
 });
+perbaruiLencana();
 </script>
 </body>
 </html>
