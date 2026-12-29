@@ -562,20 +562,12 @@ function simpanHasilOtomatis(){
   if(!url) return;
   var idKirim=sheetIdHasil;
   sheetSedangKirim=true;
-  /* Kirim diam-diam lewat sendBeacon: fetch no-cors ke Apps Script gagal di
-     sebagian browser HP karena redirect /exec -> googleusercontent. Beacon
-     text/plain mengirim body mentah yang sama tanpa preflight dan mengikuti
-     redirect. Tidak ada tombol/status simpan di kartu hasil; kegagalan hanya
-     dicatat di riwayat perangkat, tanpa notif mengganggu. */
-  var isi=JSON.stringify(b), terkirim=false;
-  try{
-    if(navigator.sendBeacon){
-      terkirim=navigator.sendBeacon(url,
-        new Blob([isi],{type:"text/plain;charset=utf-8"}));
-    }
-  }catch(e){ terkirim=false; }
+  /* Kirim diam-diam lewat form POST ke iframe tersembunyi (di bawah).
+     Tidak ada tombol/status simpan di kartu hasil; kegagalan hanya dicatat
+     di riwayat perangkat, tanpa notif mengganggu. */
+  var isi=JSON.stringify(b);
   function berhasilKirim(){
-    if(idKirim!==sheetIdHasil) return; /* hasil sudah berganti */
+    if(idKirim!==sheetIdHasil) return;
     sheetSedangKirim=false; sheetTersimpan=true;
   }
   function gagalKirim(){
@@ -583,11 +575,38 @@ function simpanHasilOtomatis(){
     sheetSedangKirim=false;
     catatGagalSimpan(b);
   }
-  if(terkirim){ berhasilKirim(); }
-  else{
-    fetch(url,{method:"POST",mode:"no-cors",keepalive:true,
-      headers:{"Content-Type":"text/plain;charset=utf-8"},body:isi})
-    .then(berhasilKirim).catch(gagalKirim);
+  /* Jalur utama: form POST klasik ke iframe tersembunyi, enctype text/plain.
+     fetch/sendBeacon ke Apps Script terbukti gagal di HP (redirect /exec),
+     sedangkan form tidak tunduk CORS dan mengikuti redirect. Body text/plain
+     dibuat persis JSON yang sama: nama field = JSON tanpa kurung tutup +
+     ',"x":"', nilai = '"}', sehingga server menerima {...,"x":"="}. */
+  try{
+    var namaFrame="qrKirim"+idKirim;
+    var frame=document.createElement("iframe");
+    frame.name=namaFrame; frame.style.display="none";
+    frame.setAttribute("aria-hidden","true");
+    document.body.appendChild(frame);
+    var form=document.createElement("form");
+    form.method="POST"; form.action=url; form.target=namaFrame;
+    form.enctype="text/plain"; form.style.display="none";
+    var bidang=document.createElement("input");
+    bidang.type="hidden";
+    bidang.name=isi.slice(0,-1)+',"x":"';
+    bidang.value='"}';
+    form.appendChild(bidang);
+    document.body.appendChild(form);
+    form.submit();
+    berhasilKirim();
+    setTimeout(function(){
+      try{form.remove();frame.remove();}catch(e){}
+    },15000);
+  }catch(e){
+    /* Cadangan bila form gagal dibuat: fetch no-cors. */
+    try{
+      fetch(url,{method:"POST",mode:"no-cors",keepalive:true,
+        headers:{"Content-Type":"text/plain;charset=utf-8"},body:isi})
+      .then(berhasilKirim).catch(gagalKirim);
+    }catch(e2){ gagalKirim(); }
   }
 }
 function catatGagalSimpan(b){
