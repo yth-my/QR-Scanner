@@ -570,7 +570,7 @@ document.getElementById("btnSalinBaris").addEventListener("click",function(){
 });
 function perbaruiTombolSheet(){
   var btn=document.getElementById("btnSimpanSheet");
-  if(sheetTersimpan){ btn.textContent="Tersimpan ✓ ✓"; btn.disabled=true; }
+  if(sheetTersimpan){ btn.textContent="Terkirim ✓"; btn.disabled=true; }
   else if(sheetSedangKirim){ btn.textContent="Menyimpan Hasil…"; btn.disabled=true; }
   else { btn.textContent="Simpan Hasil"; btn.disabled=false; }
 }
@@ -589,18 +589,33 @@ function simpanHasilOtomatis(otomatis){
   var idKirim=sheetIdHasil;
   sheetSedangKirim=true; perbaruiTombolSheet();
   pesan(kotak,"Menyimpan hasil…");
-  fetch(url,{method:"POST",mode:"no-cors",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(b)})
-  .then(function(){
+  /* Kirim lewat sendBeacon: fetch no-cors ke Apps Script gagal di sebagian
+     browser HP karena redirect /exec -> googleusercontent. Beacon text/plain
+     mengirim body mentah yang sama tanpa preflight dan mengikuti redirect.
+     Balasan server tidak bisa dibaca, jadi statusnya "terkirim". */
+  var isi=JSON.stringify(b), terkirim=false;
+  try{
+    if(navigator.sendBeacon){
+      terkirim=navigator.sendBeacon(url,
+        new Blob([isi],{type:"text/plain;charset=utf-8"}));
+    }
+  }catch(e){ terkirim=false; }
+  function berhasilKirim(){
     if(idKirim!==sheetIdHasil) return; /* hasil sudah berganti */
     sheetSedangKirim=false; sheetTersimpan=true; perbaruiTombolSheet();
-    pesan(kotak,"Tersimpan ✓ Periksa tab Hasil Pindai untuk memastikan barisnya masuk (aplikasi tidak bisa membaca balasan server).");
-  }).catch(function(){
+    pesan(kotak,"Terkirim ✓ Hasil pindai dikirim ke data hasil. Periksa tab Hasil Pindai untuk memastikan barisnya masuk.");
+  }
+  function gagalKirim(){
     if(idKirim!==sheetIdHasil) return;
     sheetSedangKirim=false; perbaruiTombolSheet();
     pesan(kotak,"Gagal menyimpan hasil. Periksa koneksi internet, lalu tekan tombol Simpan Hasil lagi, atau pakai Salin Baris Hasil.","galat");
-  });
+  }
+  if(terkirim){ berhasilKirim(); }
+  else{
+    fetch(url,{method:"POST",mode:"no-cors",keepalive:true,
+      headers:{"Content-Type":"text/plain;charset=utf-8"},body:isi})
+    .then(berhasilKirim).catch(gagalKirim);
+  }
 }
 document.getElementById("btnSimpanSheet").addEventListener("click",function(){
   simpanHasilOtomatis(false);
