@@ -13,9 +13,9 @@
  *    - Jalankan sebagai: Saya (pemilik data hasil)
  *    - Siapa yang memiliki akses: Siapa saja (Anyone)
  *    Klik Deploy, salin URL Web App yang berakhiran /exec.
- * 6. Di aplikasi QR Scanner tekan ikon gerigi di pojok atas,
- *    tempel URL /exec itu, tekan Simpan URL. Selesai — hasil pindai
- *    WiFi berikutnya tersimpan otomatis ke tab Hasil Pindai.
+ * 6. Kirim URL /exec itu ke Muse untuk disematkan langsung di kode
+ *    aplikasi. Sesudah itu hasil pindai WiFi tersimpan otomatis ke tab
+ *    Hasil Pindai, pengguna tidak mengatur apa pun.
  *
  * Catatan keamanan: siapa pun yang tahu URL Web App ini bisa menambah
  * baris ke tab Hasil Pindai (tidak bisa membaca/mengubah isi data hasil).
